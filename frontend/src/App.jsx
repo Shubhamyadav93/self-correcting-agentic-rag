@@ -231,6 +231,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    const priorRole = currentUser?.role === 'DOCTOR' ? 'DOCTOR' : 'PATIENT';
     setCurrentUser(null);
     try {
       localStorage.removeItem(USER_STORAGE_KEY);
@@ -238,8 +239,9 @@ export default function App() {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
       localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
     } catch { }
-    setAuthView('landing');
-    setActivePage('chat');
+    setAuthInitialRole(priorRole);
+    setAuthView('signin');
+    setActivePage(priorRole === 'DOCTOR' ? 'doctor-portal' : 'chat');
   };
 
   /* ── Role Navigation Safety ── */
@@ -537,152 +539,152 @@ export default function App() {
               <div className="editorial-empty-workspace editorial-workspace--centered">
                 <div className="editorial-center-deck">
                   <div className="editorial-eyebrow">
-                      <span className="pop-orange-badge">
-                        <span className="pulse-orange-dot"></span>
-                        CLINICAL INTELLIGENCE PROTOCOL
-                      </span>
-                      <span className="pop-green-badge">
-                        <ShieldCheck size={13} />
-                        EVIDENCE-GROUNDED ENGINE
-                      </span>
+                    <span className="pop-orange-badge">
+                      <span className="pulse-orange-dot"></span>
+                      CLINICAL INTELLIGENCE PROTOCOL
+                    </span>
+                    <span className="pop-green-badge">
+                      <ShieldCheck size={13} />
+                      EVIDENCE-GROUNDED ENGINE
+                    </span>
+                  </div>
+
+                  <h1 className="editorial-hero-heading">
+                    Clinical decision support, <span className="cursive-serif-accent">anchored in evidence.</span>
+                  </h1>
+
+                  <p className="editorial-hero-sub">
+                    Cross-examine medical guidelines from WHO, NIH, and CDC. Responses are verified through multi-stage citation grounding, with immediate peer escalation to licensed specialists.
+                  </p>
+
+                  {/* Wide Query Dock */}
+                  <div className="editorial-query-dock">
+                    {activeUploadedPdf && (
+                      <div className="attached-pdf-bar">
+                        <div className="attached-pdf-chip">
+                          <span className="pdf-emoji">📄</span>
+                          <span className="pdf-name" title={activeUploadedPdf.filename}>
+                            {activeUploadedPdf.filename}
+                          </span>
+                          <span className="pdf-tag">
+                            {activeUploadedPdf.chunks ? `${activeUploadedPdf.chunks} chunks • Indexed` : 'Indexed'}
+                          </span>
+                          <button
+                            type="button"
+                            className="pdf-chip-close"
+                            onClick={() => setActiveUploadedPdf(null)}
+                            title="Remove attached PDF context"
+                            aria-label="Remove attached PDF context"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <form
+                      className="chat-input-form editorial-input-form"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleAsk();
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="attach-btn"
+                        onClick={() => setIsUploadOpen(true)}
+                        title="Upload Clinical PDF Guidelines"
+                        aria-label="Upload Clinical PDF Guidelines"
+                      >
+                        <Paperclip size={18} />
+                      </button>
+                      <input
+                        type="text"
+                        className="chat-input"
+                        placeholder="Query clinical guidelines (e.g., severe hypoxemia, steroid switch, renal dosing)..."
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                      <button
+                        type="submit"
+                        className="send-btn pop-orange-send-btn"
+                        disabled={isLoading}
+                        title="Send clinical query"
+                      >
+                        <ArrowUp size={16} />
+                        <span className="send-btn-label">Verify</span>
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* Clinical Domain Quick Filters */}
+                  <div className="clinical-topics-strip">
+                    <span className="topics-label">Verified Guideline Topics:</span>
+                    <button
+                      type="button"
+                      className="topic-pill"
+                      onClick={() => handleAsk("What is the acute management protocol for hypoxemic respiratory failure?")}
+                    >
+                      🫁 Pulmonology
+                    </button>
+                    <button
+                      type="button"
+                      className="topic-pill"
+                      onClick={() => handleAsk("What are the guidelines for dexamethasone vs methylprednisolone in severe COVID-19?")}
+                    >
+                      💊 Steroid Protocols
+                    </button>
+                    <button
+                      type="button"
+                      className="topic-pill"
+                      onClick={() => handleAsk("When is remdesivir recommended for COVID-19 patients and what are the contraindications?")}
+                    >
+                      🦠 Antiviral Stewardship
+                    </button>
+                    <button
+                      type="button"
+                      className="topic-pill"
+                      onClick={() => handleAsk("What are the blood pressure and oxygenation targets in acute resuscitation?")}
+                    >
+                      ❤️ Critical Care
+                    </button>
+                  </div>
+
+                  {/* Clinical Scenario Cards */}
+                  <div className="editorial-scenarios-section">
+                    <div className="scenarios-header-row">
+                      <span className="scenarios-title">Priority Clinical Inquiries</span>
+                      <span className="scenarios-hint">Select a case study to execute live multi-node verification</span>
                     </div>
 
-                    <h1 className="editorial-hero-heading">
-                      Clinical decision support, <span className="cursive-serif-accent">anchored in evidence.</span>
-                    </h1>
-
-                    <p className="editorial-hero-sub">
-                      Cross-examine medical guidelines from WHO, NIH, and CDC. Responses are verified through multi-stage citation grounding, with immediate peer escalation to licensed specialists.
-                    </p>
-
-                    {/* Wide Query Dock */}
-                    <div className="editorial-query-dock">
-                      {activeUploadedPdf && (
-                        <div className="attached-pdf-bar">
-                          <div className="attached-pdf-chip">
-                            <span className="pdf-emoji">📄</span>
-                            <span className="pdf-name" title={activeUploadedPdf.filename}>
-                              {activeUploadedPdf.filename}
+                    <div className="scenarios-grid">
+                      {CLINICAL_SCENARIOS.map((sc, idx) => (
+                        <div
+                          key={idx}
+                          className="scenario-card"
+                          onClick={() => handleAsk(sc.query)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => e.key === 'Enter' && handleAsk(sc.query)}
+                        >
+                          <div className="scenario-card-top">
+                            <span className={`scenario-tag tag-${sc.tagType}`}>
+                              {sc.tag}
                             </span>
-                            <span className="pdf-tag">
-                              {activeUploadedPdf.chunks ? `${activeUploadedPdf.chunks} chunks • Indexed` : 'Indexed'}
-                            </span>
-                            <button
-                              type="button"
-                              className="pdf-chip-close"
-                              onClick={() => setActiveUploadedPdf(null)}
-                              title="Remove attached PDF context"
-                              aria-label="Remove attached PDF context"
-                            >
-                              <X size={12} />
-                            </button>
+                            <span className="scenario-evidence">{sc.evidence}</span>
+                          </div>
+                          <div className="scenario-card-title">{sc.title}</div>
+                          <div className="scenario-card-desc">{sc.desc}</div>
+                          <div className="scenario-card-action">
+                            <span>Run Analysis</span>
+                            <ArrowRight size={13} />
                           </div>
                         </div>
-                      )}
-
-                      <form
-                        className="chat-input-form editorial-input-form"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          handleAsk();
-                        }}
-                      >
-                        <button
-                          type="button"
-                          className="attach-btn"
-                          onClick={() => setIsUploadOpen(true)}
-                          title="Upload Clinical PDF Guidelines"
-                          aria-label="Upload Clinical PDF Guidelines"
-                        >
-                          <Paperclip size={18} />
-                        </button>
-                        <input
-                          type="text"
-                          className="chat-input"
-                          placeholder="Query clinical guidelines (e.g., severe hypoxemia, steroid switch, renal dosing)..."
-                          value={query}
-                          onChange={(e) => setQuery(e.target.value)}
-                        />
-                        <button
-                          type="submit"
-                          className="send-btn pop-orange-send-btn"
-                          disabled={isLoading}
-                          title="Send clinical query"
-                        >
-                          <ArrowUp size={16} />
-                          <span className="send-btn-label">Verify</span>
-                        </button>
-                      </form>
-                    </div>
-
-                    {/* Clinical Domain Quick Filters */}
-                    <div className="clinical-topics-strip">
-                      <span className="topics-label">Verified Guideline Topics:</span>
-                      <button
-                        type="button"
-                        className="topic-pill"
-                        onClick={() => handleAsk("What is the acute management protocol for hypoxemic respiratory failure?")}
-                      >
-                        🫁 Pulmonology
-                      </button>
-                      <button
-                        type="button"
-                        className="topic-pill"
-                        onClick={() => handleAsk("What are the guidelines for dexamethasone vs methylprednisolone in severe COVID-19?")}
-                      >
-                        💊 Steroid Protocols
-                      </button>
-                      <button
-                        type="button"
-                        className="topic-pill"
-                        onClick={() => handleAsk("When is remdesivir recommended for COVID-19 patients and what are the contraindications?")}
-                      >
-                        🦠 Antiviral Stewardship
-                      </button>
-                      <button
-                        type="button"
-                        className="topic-pill"
-                        onClick={() => handleAsk("What are the blood pressure and oxygenation targets in acute resuscitation?")}
-                      >
-                        ❤️ Critical Care
-                      </button>
-                    </div>
-
-                    {/* Clinical Scenario Cards */}
-                    <div className="editorial-scenarios-section">
-                      <div className="scenarios-header-row">
-                        <span className="scenarios-title">Priority Clinical Inquiries</span>
-                        <span className="scenarios-hint">Select a case study to execute live multi-node verification</span>
-                      </div>
-
-                      <div className="scenarios-grid">
-                        {CLINICAL_SCENARIOS.map((sc, idx) => (
-                          <div
-                            key={idx}
-                            className="scenario-card"
-                            onClick={() => handleAsk(sc.query)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => e.key === 'Enter' && handleAsk(sc.query)}
-                          >
-                            <div className="scenario-card-top">
-                              <span className={`scenario-tag tag-${sc.tagType}`}>
-                                {sc.tag}
-                              </span>
-                              <span className="scenario-evidence">{sc.evidence}</span>
-                            </div>
-                            <div className="scenario-card-title">{sc.title}</div>
-                            <div className="scenario-card-desc">{sc.desc}</div>
-                            <div className="scenario-card-action">
-                              <span>Run Analysis</span>
-                              <ArrowRight size={13} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      ))}
                     </div>
                   </div>
                 </div>
+              </div>
             ) : (
               <>
                 <div className="chat-scroll-area" ref={scrollRef}>
@@ -810,7 +812,7 @@ export default function App() {
                 localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
               } catch { }
             }}
-            onBackToChat={() => setActivePage('chat')}
+            onBackToChat={null}
             onLaunchVideoRoom={(apt) => setActiveVideoAppointment(apt)}
           />
         </div>

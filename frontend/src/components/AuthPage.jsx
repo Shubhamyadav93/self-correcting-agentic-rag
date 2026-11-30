@@ -31,12 +31,14 @@ export default function AuthPage({
   useEffect(() => {
     if (initialMode) {
       setIsSignUp(initialMode === 'signup');
+      setError(null);
     }
   }, [initialMode]);
 
   useEffect(() => {
     if (initialRole) {
       setRole(initialRole);
+      setError(null);
     }
   }, [initialRole]);
 

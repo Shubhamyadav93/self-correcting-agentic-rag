@@ -22,6 +22,7 @@ export default function Navbar({
   onLogout,
 }) {
   const isDoctor = currentUser?.role === 'DOCTOR';
+  const isAdmin = currentUser?.role === 'ADMIN';
 
   return (
     <header className="navbar">
@@ -85,30 +86,33 @@ export default function Navbar({
           </button>
         )}
 
-        {/* Observability Metrics Tab */}
-        <button
-          type="button"
-          className={`nav-tab-btn ${activePage === 'metrics' ? 'active' : ''}`}
-          onClick={() => setActivePage('metrics')}
-          title="Clinical Safety, Grounding & Observability Metrics"
-        >
-          <BarChart3 size={15} color={activePage === 'metrics' ? '#34d399' : '#94a3b8'} />
-          <span>Metrics</span>
-        </button>
+        {/* Developer/Admin Observability Tabs - Hidden for Patient and Doctor */}
+        {isAdmin && (
+          <button
+            type="button"
+            className={`nav-tab-btn ${activePage === 'metrics' ? 'active' : ''}`}
+            onClick={() => setActivePage('metrics')}
+            title="Clinical Safety, Grounding & Observability Metrics"
+          >
+            <BarChart3 size={15} color={activePage === 'metrics' ? '#34d399' : '#94a3b8'} />
+            <span>Metrics</span>
+          </button>
+        )}
 
-        {/* Telemetry Console Tab */}
-        <button
-          type="button"
-          className={`nav-tab-btn ${activePage === 'console' ? 'active' : ''}`}
-          onClick={() => setActivePage('console')}
-          title="Clinical System Telemetry & LangGraph Node Trace Logs"
-        >
-          <Terminal size={15} color={activePage === 'console' ? '#34d399' : '#94a3b8'} />
-          <span>Console</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className={`nav-tab-btn ${activePage === 'console' ? 'active' : ''}`}
+            onClick={() => setActivePage('console')}
+            title="Clinical System Telemetry & LangGraph Node Trace Logs"
+          >
+            <Terminal size={15} color={activePage === 'console' ? '#34d399' : '#94a3b8'} />
+            <span>Console</span>
+          </button>
+        )}
 
-        {/* Clinical Audit Trace Toggle Button (Shown ONLY for patients on Clinical AI page) */}
-        {!isDoctor && activePage === 'chat' && (
+        {/* Clinical Audit Trace Toggle Button (Admin only) */}
+        {isAdmin && activePage === 'chat' && (
           <button
             type="button"
             className={`tab-btn tracer-nav-btn ${showTracer ? 'active tracer-active' : ''}`}
@@ -120,7 +124,6 @@ export default function Navbar({
             {showTracer && <span className="tracer-nav-dot" />}
           </button>
         )}
-
 
         {/* Authenticated User Badge & Logout */}
         {currentUser && (
@@ -139,7 +142,8 @@ export default function Navbar({
                 type="button"
                 className="user-logout-btn"
                 onClick={onLogout}
-                title="Sign Out of Healthcare Session"
+                title="Exit / Sign Out of Healthcare Session"
+                aria-label="Exit / Sign Out of Healthcare Session"
               >
                 <LogOut size={14} />
               </button>
