@@ -15,7 +15,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
-import { loginUser, registerUser } from '../services/api';
+import { loginUser, registerUser, formatApiError } from '../services/api';
 
 export default function AuthPage({
   onAuthSuccess,
@@ -70,7 +70,7 @@ export default function AuthPage({
       });
       onAuthSuccess(res.user, res.token);
     } catch (err) {
-      setError(err?.response?.data?.detail || 'Demo login failed. Make sure backend is running.');
+      setError(formatApiError(err, 'Demo login failed. Make sure backend is running.'));
     } finally {
       setLoading(false);
     }
@@ -87,7 +87,7 @@ export default function AuthPage({
       });
       onAuthSuccess(res.user, res.token);
     } catch (err) {
-      setError(err?.response?.data?.detail || 'Demo login failed. Make sure backend is running.');
+      setError(formatApiError(err, 'Demo login failed. Make sure backend is running.'));
     } finally {
       setLoading(false);
     }
@@ -138,8 +138,7 @@ export default function AuthPage({
         onAuthSuccess(res.user, res.token);
       }
     } catch (err) {
-      const msg = err?.response?.data?.detail || err?.message || 'Authentication failed.';
-      setError(msg);
+      setError(formatApiError(err, 'Authentication failed.'));
     } finally {
       setLoading(false);
     }
@@ -235,7 +234,7 @@ export default function AuthPage({
           {error && (
             <div className="auth-error-banner" role="alert">
               <AlertCircle size={16} className="auth-error-icon" />
-              <span>{error}</span>
+              <span>{typeof error === 'string' ? error : formatApiError(error, 'Authentication failed.')}</span>
             </div>
           )}
 
